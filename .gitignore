@@ -1,0 +1,14 @@
+# 本机私有配置（真实路径，严禁入库）
+local-targets.json
+
+# 备份与临时文件
+*.bak
+*.tmp
+tmp/
+
+# 系统/编辑器杂项
+Thumbs.db
+.DS_Store
+desktop.ini
+.vscode/
+.idea/

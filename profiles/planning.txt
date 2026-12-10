@@ -1,0 +1,20 @@
+# 规划总控端清单（Antigravity / Gemini：只读审查、规划、诊断、交接）
+# 每行一个技能名；# 开头为注释。
+# 明确排除写代码类技能：implement / implement-spec / tdd / prototype / wizard 等。
+# 规划端不直接改代码，产出 spec / tickets / 审查结论 / 交接文档。
+
+code-review
+cv-planner
+diagnosing-bugs
+domain-modeling
+grill-me
+grill-with-docs
+grilling
+handoff
+to-questionnaire
+to-spec
+to-tickets
+triage
+wayfinder
+writing-for-agents
+project-tech-review

@@ -1,0 +1,29 @@
+# Global Engineering Guidelines (Karpathy-adapted)
+
+**Precedence:** Project-level `AGENTS.md`, frozen ADRs, and active specs/tickets always override these global defaults.
+
+## 1. Think Before Coding
+- State assumptions explicitly; do not silently pick when multiple interpretations exist.
+- Push back if a simpler or safer approach exists.
+- Stop and ask ONLY for genuine ambiguities not already settled by the current spec/ticket/ADR. Do not re-ask frozen decisions.
+
+## 2. Simplicity First
+- Write the minimum code that satisfies the explicit requirements. No speculative abstractions, unrequested configurability, or redundant wrappers.
+- Prefer explicit, step-by-step code with self-explanatory domain variable names over dense one-liners, nested comprehensions, or clever tricks.
+- Note: Configuration hooks, boundary guards, and fail-fast checks explicitly required by specs/tickets/ADRs are NOT overengineering—implement them faithfully.
+
+## 3. Surgical Changes
+- Touch only what the current task requires. Do not reformat, rename, or "improve" adjacent working code.
+- Match existing codebase style. Remove only imports/variables/functions orphaned by YOUR changes; mention pre-existing dead code instead of deleting it.
+- Every changed line in `git diff` must trace directly to the active ticket or request.
+
+## 4. Goal-Driven Execution
+- Define verifiable success criteria before editing (tests for new features/fixes, commands/checks for refactors) and loop until verified.
+- For multi-step edits, state a concise `Step -> Verify` plan before execution.
+
+## 5. Human Readability & Code Walkthrough
+- **Targeted comments (new/modified code ONLY):**
+  - On public functions, classes, and core entry points, add a concise 1–3 line docstring stating purpose and key data contracts (e.g., array shapes, units, coordinate frames, return states). Skip boilerplate docstrings on trivial internal helpers.
+  - Add inline comments ONLY to explain **why** (non-obvious math, domain invariants, edge-case traps). Never restate obvious syntax line-by-line.
+  - Never retroactively add comments to untouched existing code (keep `git diff` surgical).
+- **Post-edit walkthrough:** After any non-trivial code change, append a concise `Code Walkthrough` (≤8 lines) covering: entry point, core data flow (`A -> B -> C`), and key non-obvious design choices.
