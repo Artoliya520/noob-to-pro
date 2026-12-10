@@ -131,6 +131,7 @@ To customize an upstream skill: copy `skills/upstream/<name>/` to `skills/overri
 ## Further Reading
 
 - [docs/WORKFLOW_GUIDE.md](docs/WORKFLOW_GUIDE.md) (ZH): session splitting, rules-on-disk, planner/executor division, seamless handoffs.
+- [Matt Pocock Skills Cheat Sheet](docs/SKILLS_CHEATSHEET.md) (ZH): which `/skill` to run and when, in one set of tables.
 - [share/INDEX.md](share/INDEX.md) (ZH): field-notes index (prompts / collaboration tricks / tool configs, with verification status).
 - Upstream skills: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT License).
 

@@ -12,7 +12,7 @@
 |---|---|---|
 | 🛠 **工具引擎区** | `skills/`（上游原版 + 定制 + 自研）、`profiles/`（角色清单）、`rules/`（全局工程规则）、`scripts/`（同步与分发脚本） | 一键拉取最新技能、按角色分发到 CodeBuddy / Trae / Antigravity。与文章区零耦合，只想要工具就只拿这四个目录 |
 | 📐 **项目模板与复盘区** | `templates/project-scaffold/`（AGENTS / CONTEXT / 交接 / ADR / 工单脚手架）、`prompts/`（网页端 Gemini 总控原文）、`skills/custom/project-tech-review`（项目反向复盘技能） | 开新项目：复制脚手架搭骨架；做完项目：用 `project-tech-review` 反向吃透架构、数据流与技术细节 |
-| 📚 **经验分享区** | `docs/WORKFLOW_GUIDE.md`（实战工作流手册）、`share/`（提示词 / 协作技巧 / 工具配置，带验证状态的知识库） | 持续更新的 AI 实战技巧：拆会话防 Token 爆炸、多 Agent 分工、交接接力、踩坑记录 |
+| 📚 **经验分享区** | `docs/WORKFLOW_GUIDE.md`（实战工作流手册）、`docs/SKILLS_CHEATSHEET.md`（技能速查表）、`share/`（提示词 / 协作技巧 / 工具配置，带验证状态的知识库） | 持续更新的 AI 实战技巧：拆会话防 Token 爆炸、多 Agent 分工、交接接力、踩坑记录 |
 
 ## 为什么做这个仓库
 
@@ -131,6 +131,7 @@ Copy-Item -Recurse templates\project-scaffold\* <你的项目目录>\
 ## 延伸阅读
 
 - [docs/WORKFLOW_GUIDE.md](docs/WORKFLOW_GUIDE.md)：拆会话防 Token 爆炸、规则落盘、规划执行分工、交接无缝接力。
+- [docs/SKILLS_CHEATSHEET.md](docs/SKILLS_CHEATSHEET.md)：Matt Pocock 技能体系速查表——什么时候敲哪个 `/技能`，一张表查完。
 - [share/INDEX.md](share/INDEX.md)：经验分享总目录（提示词 / 协作技巧 / 工具配置，带验证状态）。
 - 上游技能库：[mattpocock/skills](https://github.com/mattpocock/skills)（MIT License）。
 
