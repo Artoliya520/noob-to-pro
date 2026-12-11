@@ -50,7 +50,7 @@
 | Skill | 用途 |
 |---|---|
 | codebase-design | 深模块设计词汇：接口设计、接缝位置、可测性与 AI 可导航性 |
-| domain-modeling | 建设领域模型：CONTEXT.md、术语表与 ADR 的编写维护 |
+| domain-modeling | 建设领域模型：GLOSSARY.md 术语表与 ADR 的编写维护 |
 | prototype | 造一次性原型验证状态模型、逻辑或 UI 方向 |
 | research | 起后台代理对着高可信一手来源调研，结论落成 Markdown 存进仓库 |
 | improve-codebase-architecture 🔒 | 扫描代码库找架构深化机会，出 HTML 报告并逐项深挖 |
@@ -63,6 +63,7 @@
 | handoff 🔒 | 把当前会话压缩成交接文档，供下一个会话接手 |
 | teach 🔒 | 在本工作区内教用户学一个概念/技能 |
 | ask-matt 🔒 | 技能路由：不确定该用哪个 skill 时问它 |
+| setup-matt-pocock-skills 🔒 | 首次使用初始化：配置 issue 跟踪器、triage 标签与领域文档布局（to-spec / to-tickets / triage 依赖该配置） |
 | writing-for-agents | 撰写给 agent 看的文档（skill、AGENTS.md 等）的规范参考 |
 
 ## 工程杂项（misc）

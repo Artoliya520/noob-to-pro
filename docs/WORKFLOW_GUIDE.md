@@ -21,8 +21,8 @@
 
 **操作纪律**：
 
-1. **一轮一个 🔒 手动技能**：`/to-spec`、`/to-tickets`、`/implement`、`/handoff` 这类重技能，一轮只触发一个。多步骤任务拆成独立轮次，每轮独立会话。
-2. **换任务就换会话**：上一个 ticket 收尾（commit + 交接更新）后，下一个 ticket 新开干净会话。新会话的第一句永远是「先读 `HANDOFF_LATEST.md` 和相关 ticket」——状态在文件里，不在聊天记录里。
+1. **一轮一个 🔒 手动技能**：`/to-spec`、`/to-tickets`、`/implement`、`/handoff` 这类重技能，一轮只触发一个。多步骤任务拆成独立轮次，每轮独立会话。**例外：`/grill-with-docs` → `/to-spec` 必须同窗口**——`/to-spec` 靠拷问对话的上下文汇总成 spec，换窗口上下文就没了。
+2. **换任务就换会话**：上一个 ticket 收尾（commit + 交接更新）后，下一个 ticket 新开干净会话。新会话的第一句永远是「先读 `docs/HANDOFF_LATEST.md` 和相关 ticket」——状态在文件里，不在聊天记录里。
 3. **判断何时必须新开**：模型开始重复已回答的问题、忘记刚冻结的决策、回复明显变慢变水，就是上下文已经脏了。不要试图「再提醒一次」，直接收尾换会话。
 4. **大文件不进对话**：让 Agent 自己读仓库文件，不要把整个文件贴进聊天；实测数据让它落成表格文件，你只转贴结论表格。
 5. **批处理省 Token 四铁律**（写进项目 `AGENTS.md`）：`--limit N` 冒烟先行、扫描与统计解耦、耗时拆分统计、禁止模型逐张读图自检。一次违规 = 一次全量重跑的代价。
@@ -38,7 +38,7 @@
 | 全局 | `rules/agent_rule.txt`（导入 Agent 全局规则） | 跨项目通用纪律：先想后写、最简实现、外科手术改动 | 永久 |
 | 仓库 | `AGENTS.md` | 本仓硬约束：Git 门禁、批处理铁律、回传格式 | 跟仓库走 |
 | 细则 | `docs/agents/*.md` | 操作细节：工单怎么建、标签怎么打、领域文档怎么读 | 跟仓库走 |
-| 领域 | `CONTEXT.md` + `docs/adr/` | 术语口径、红线、已冻结决策与实测参数 | 跟仓库走 |
+| 领域 | `GLOSSARY.md` + `CONTEXT.md` + `docs/adr/` | 术语表（GLOSSARY）、红线与实测参数（CONTEXT）、已冻结决策（ADR） | 跟仓库走 |
 
 两条设计原则：
 
@@ -85,7 +85,7 @@
         │
         ▼  （人工复制粘贴）
 执行端（新开干净会话）
-  ├─ 读锚点：HANDOFF_LATEST.md + ticket + 基线 commit
+  ├─ 读锚点：docs/HANDOFF_LATEST.md + ticket + 基线 commit
   ├─ 干活：implement / tdd，测试全绿
   ├─ 审查：code-review 双轴（规范 + spec 一致性）
   └─ 收尾：原子 commit → 更新交接 → 回传同步简报

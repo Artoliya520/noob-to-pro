@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   按角色清单把技能分发到本机各 Agent 全局技能目录。
 .DESCRIPTION
@@ -77,8 +77,32 @@ foreach ($bad in $executionForbidden) {
 foreach ($bad in $planningForbidden) {
   if ($lists.planning -contains $bad) { throw "角色隔离违规：planning 清单包含写代码类技能 '$bad'" }
 }
+# 空清单 + -Prune 会把该角色所有目标目录清空，属于危险组合，直接禁止
+if ($Prune) {
+  foreach ($role in @('execution', 'planning')) {
+    if ($Profile -in @($role, 'all') -and @($lists[$role]).Count -eq 0) {
+      throw "profiles\$role.txt 清单为空，禁止 -Prune（会清空该角色的目标技能目录）"
+    }
+  }
+}
 
 $config = Get-Content -LiteralPath $ConfigPath -Raw -Encoding utf8 | ConvertFrom-Json
+# 配置结构 fail-fast：空配置 / 缺少 targets / targets 为空均给出友好报错
+if ($null -eq $config) {
+  throw "配置 $ConfigPath 内容为空，请参考 local-targets.example.json 填写 targets 目标数组"
+}
+if ($null -eq $config.PSObject.Properties['targets'] -or $null -eq $config.targets -or @($config.targets).Count -eq 0) {
+  throw "配置 $ConfigPath 缺少 targets 或 targets 为空，请参考 local-targets.example.json 至少填写一个目标"
+}
+# 逐目标硬校验：profile 只允许 execution/planning，path 必须非空
+foreach ($tgt in $config.targets) {
+  if ($tgt.profile -notin @('execution', 'planning')) {
+    throw "目标 '$($tgt.name)' 的 profile 非法: '$($tgt.profile)'（只允许 execution 或 planning）"
+  }
+  if ([string]::IsNullOrWhiteSpace([string]$tgt.path)) {
+    throw "目标 '$($tgt.name)' 的 path 为空，请在配置中填入该 Agent 的技能目录路径"
+  }
+}
 # -Target 名称 fail-fast：拼错目标名立即报错，避免静默空跑
 if ($Target) {
   $unknown = @($Target | Where-Object { $config.targets.name -notcontains $_ })

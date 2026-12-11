@@ -1,8 +1,8 @@
-<#
+﻿<#
 .SYNOPSIS
   同步上游 mattpocock/skills 最新原版，重建 skills/upstream/ 并更新 UPSTREAM_META.json。
 .DESCRIPTION
-  数据流：浅克隆上游 -> 提取 engineering/misc/productivity 正式技能 -> 重建 upstream/ -> 对比新旧差异。
+  数据流：浅克隆上游 -> 提取 engineering/misc/productivity 正式技能 -> staging 暂存 -> 全部成功后替换 upstream/ -> 对比新旧差异。
   绝不触碰 skills/overrides/ 与 skills/custom/；结束时打印新增/删除/变更及与 overrides 的潜在冲突。
 .PARAMETER GitPath
   git.exe 完整路径（PATH 中找不到 git 时手动指定）。
@@ -43,8 +43,10 @@ function Get-DirFingerprint([string]$dir) {
 
 $git = Resolve-Git $GitPath
 $temp = Join-Path $env:TEMP ("mp-sync-" + [guid]::NewGuid().ToString('N'))
+# staging 与 upstream 同盘：先完整复制到 staging，全部成功后才一次性替换正式目录
+$staging = Join-Path $repoRoot ('skills\.upstream-staging-' + [guid]::NewGuid().ToString('N'))
 try {
-  & $git clone --depth 1 https://github.com/mattpocock/skills.git $temp
+  & $git clone --quiet --depth 1 https://github.com/mattpocock/skills.git $temp
   if ($LASTEXITCODE -ne 0) { throw "git clone 失败 (exit $LASTEXITCODE)" }
   $sha = & $git -C $temp rev-parse HEAD
   $cdate = & $git -C $temp log -1 --format='%cI'
@@ -55,19 +57,33 @@ try {
     Get-ChildItem -LiteralPath $upstreamDir -Directory | ForEach-Object { $old[$_.Name] = Get-DirFingerprint $_.FullName }
   }
 
-  # 重建 upstream/（只重建本目录，overrides/custom 不动）
-  if (Test-Path -LiteralPath $upstreamDir) { Remove-Item -LiteralPath $upstreamDir -Recurse -Force }
-  New-Item -ItemType Directory -Path $upstreamDir -Force | Out-Null
+  # 先把全部技能复制到 staging/：克隆或任何复制失败都不会动现有 upstream/（overrides/custom 始终不动）
+  New-Item -ItemType Directory -Path $staging -Force | Out-Null
   $new = @{}
   foreach ($cat in $categories) {
     Get-ChildItem -LiteralPath (Join-Path $temp "skills\$cat") -Directory | ForEach-Object {
-      Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $upstreamDir $_.Name) -Recurse -Force
-      $new[$_.Name] = Get-DirFingerprint (Join-Path $upstreamDir $_.Name)
+      Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $staging $_.Name) -Recurse -Force
+      $new[$_.Name] = Get-DirFingerprint (Join-Path $staging $_.Name)
     }
   }
 
   # 保留上游原版 MIT 许可证声明（重建 upstream/ 后必须同步复制，开源合规不可丢）
-  Copy-Item -LiteralPath (Join-Path $temp 'LICENSE') -Destination (Join-Path $upstreamDir 'LICENSE') -Force
+  Copy-Item -LiteralPath (Join-Path $temp 'LICENSE') -Destination (Join-Path $staging 'LICENSE') -Force
+
+  # 全部成功后再替换 upstream/：旧目录先改名保底，staging 移入正式位置；移入失败则回滚旧目录
+  $retired = $null
+  if (Test-Path -LiteralPath $upstreamDir) {
+    $retired = "$upstreamDir.old"
+    if (Test-Path -LiteralPath $retired) { Remove-Item -LiteralPath $retired -Recurse -Force }
+    Move-Item -LiteralPath $upstreamDir -Destination $retired
+  }
+  try {
+    Move-Item -LiteralPath $staging -Destination $upstreamDir
+  } catch {
+    if ($retired) { Move-Item -LiteralPath $retired -Destination $upstreamDir }
+    throw
+  }
+  if ($retired) { Remove-Item -LiteralPath $retired -Recurse -Force }
 
   # 更新元数据
   $meta = [ordered]@{
@@ -79,23 +95,34 @@ try {
     categories_included  = $categories
     categories_skipped   = @('in-progress', 'deprecated')
   }
-  $meta | ConvertTo-Json | Out-File -LiteralPath $metaPath -Encoding utf8NoBOM
+  # WriteAllText 显式无 BOM UTF-8：Out-File -Encoding utf8NoBOM 仅 PS7 支持，5.1 会报错
+  [IO.File]::WriteAllText($metaPath, ($meta | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
 
   # 差异报告
   $added = @($new.Keys | Where-Object { -not $old.ContainsKey($_) } | Sort-Object)
   $removed = @($old.Keys | Where-Object { -not $new.ContainsKey($_) } | Sort-Object)
-  $changed = @($new.Keys | Where-Object {
-    $old.ContainsKey($_) -and (
-      ($old[$_].Count -ne $new[$_].Count) -or
-      @($old[$_].Keys | Where-Object { -not $new[$_].ContainsKey($_) -or $old[$_][$_] -ne $new[$_][$_] }).Count -gt 0 -or
-      @($new[$_].Keys | Where-Object { -not $old[$_].ContainsKey($_) }).Count -gt 0
-    )
-  } | Sort-Object)
+  # 显式循环替代嵌套 $_：内层 Where-Object 的 $_ 会遮蔽外层技能名，导致差异误判
+  $changed = @($(foreach ($name in $new.Keys) {
+    if (-not $old.ContainsKey($name)) { continue }
+    $oldFiles = $old[$name]
+    $newFiles = $new[$name]
+    $isChanged = ($oldFiles.Count -ne $newFiles.Count)
+    if (-not $isChanged) {
+      # 数量相等时单向核对即可：旧键全部在新键中且哈希一致 => 键集必然一致
+      foreach ($f in $oldFiles.Keys) {
+        if (-not $newFiles.ContainsKey($f) -or $oldFiles[$f] -ne $newFiles[$f]) { $isChanged = $true; break }
+      }
+    }
+    if ($isChanged) { $name }
+  }) | Sort-Object)
 
   Write-Host "== 同步完成: commit $sha ($cdate) =="
   Write-Host "新增 ($($added.Count)): $($added -join ', ')"
   Write-Host "删除 ($($removed.Count)): $($removed -join ', ')"
   Write-Host "变更 ($($changed.Count)): $($changed -join ', ')"
+  if ($added.Count -gt 0) {
+    Write-Host '提示：上游有新增技能，请同步更新 profiles/*.txt（按需加入 execution / planning 清单）后再运行 deploy.ps1。'
+  }
 
   # overrides 冲突提示：上游有变更/删除且本地存在同名覆写时需要人工三方合并
   if (Test-Path -LiteralPath $overridesDir) {
@@ -110,4 +137,5 @@ try {
 }
 finally {
   if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
+  if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
 }

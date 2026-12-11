@@ -26,11 +26,12 @@
 ```text
 请帮我一键安装 noob-to-pro 工程技能包，按以下步骤执行，每步完成后简要汇报：
 
-1. 克隆仓库 https://github.com/Artoliya520/noob-to-pro.git 到 <目标目录>（我没指定的话，默认放 D:\noob-to-pro 或当前工作区同级目录）。
+1. 克隆仓库 https://github.com/Artoliya520/noob-to-pro.git 到 <目标目录>（我没指定的话，默认放当前工作区同级目录，并告诉我实际路径）。
 2. 探测本机已安装哪些 AI 工具的全局技能目录：CodeBuddy（%USERPROFILE%\.codebuddy\skills）、Trae CN（%USERPROFILE%\.trae-cn\skills）、Antigravity（%USERPROFILE%\.gemini\config\skills）、Claude Code（%USERPROFILE%\.claude\skills）、Codex（%USERPROFILE%\.agents\skills）。只把真实存在的工具设为 "enabled": true，未安装的保持 false，严禁新建空目录。
 3. 参考仓库里的 local-targets.example.json 生成本机 local-targets.json（该文件已被 gitignore，不会入库）。
-4. 先运行 .\scripts\deploy.ps1 -Profile all -DryRun 把部署预览给我看；我确认无误后再正式执行 .\scripts\deploy.ps1 -Profile all（脚本写入前会自动备份我原有的技能）。若报「禁止运行脚本」，先在当前窗口执行 Set-ExecutionPolicy -Scope Process Bypass 再重试。
-5. 部署完成后，把 rules/agent_rule.txt 的全文打印出来，提醒我粘贴到工具的「全局规则（Global Rules / User Rules）」设置里。
+4. 先运行 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -Profile all -DryRun 把部署预览给我看；我确认无误后再正式执行 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -Profile all（脚本写入前会自动备份我原有的技能）。
+5. 把 templates/project-scaffold/ 里的全部文件复制到我的项目目录 <项目目录>（没有就帮我新建一个空文件夹）；已存在的同名文件（如 .gitignore、AGENTS.md）不要覆盖，列出来让我手动合并。
+6. 部署完成后，把 rules/agent_rule.txt 的全文打印出来，提醒我粘贴到工具的「全局规则（Global Rules / User Rules）」设置里。
 ```
 
 它装完后你只剩两件手工事：把打印出来的全局规则贴进设置；想配「架构师」的话，把 `prompts/gemini-web-cv-planner.md` 全文贴进网页版 Gemini 的 Gem。然后直接去第五节抄话术开干。
@@ -44,21 +45,27 @@
 3. **配「程序员」**：打开 CodeBuddy 或 Trae 的设置，找到「全局规则 / User Rules」，把 `rules/agent_rule.txt` 的**全文**粘贴进去保存。
 4. **搭骨架**：用文件资源管理器把 `templates/project-scaffold/` 里的所有文件复制进你的项目文件夹（没有项目就新建一个空文件夹）。里面的 `<占位符>` 先不用管，AI 开工时会问你。
 
-搞定。下面第五节直接抄话术开干。试水顺利后，随时可回路线 A 补装完整 Skills。
+搞定。下面第五节直接抄话术开干。**注意：第五节的 `/技能` 指令需先完成路线 A 或 C 部署 Skills 才能用；未部署前只能用自然语言描述同样的任务——把代码块里 `/技能名` 下面的那段话直接发给 AI 即可。** 试水顺利后，随时可回路线 A 补装完整 Skills。
 
 ## 四、路线 C（手动跑脚本 · 可控进阶版）：自己敲命令，每一步自己把关
 
 想完全掌控每一步？自己克隆、自己改配置、自己跑脚本。这一步把几十个现成「工作手法」（Skills）装进你的 AI 工具，让它们会按标准流程拆任务、写测试、做审查。
 
 ```powershell
-# 1. 克隆仓库（装过 Git 就行；地址点 GitHub 页面绿色 Code 按钮复制）
-git clone <本仓库地址>
+# 1. 克隆仓库（装过 Git 就行）
+git clone https://github.com/Artoliya520/noob-to-pro.git
 cd noob-to-pro
 
-# 2. 复制配置模板，改名成本机配置（默认已启用 CodeBuddy / Trae / Antigravity）
+# 2. 复制配置模板，改名成本机配置
 Copy-Item local-targets.example.json local-targets.json
 
-# 3. 一键安装（写入前会自动备份你原有的技能，放心跑）
+# 3. 用记事本编辑配置：没安装的工具把 "enabled" 改成 false（模板默认启用 CodeBuddy / Trae / Antigravity）
+notepad local-targets.json
+
+# 4. 先 DryRun 预览：只打印计划，不写任何文件
+.\scripts\deploy.ps1 -Profile all -DryRun
+
+# 5. 确认无误后一键安装（写入前会自动备份你原有的技能，放心跑）
 .\scripts\deploy.ps1 -Profile all
 ```
 
@@ -72,9 +79,13 @@ Copy-Item local-targets.example.json local-targets.json
 - 报错「git 不是内部或外部命令」→ 把 `git` 换成你的 Git 完整路径，或先安装 Git。
 - 想先看看会改什么再动手 → 加 `-DryRun` 参数，只打印计划不写文件。
 
+脚本只负责装 Skills，装完还差三件手工事：① 把 `rules/agent_rule.txt` 全文贴进 CodeBuddy / Trae 的「全局规则」；② 把 `prompts/gemini-web-cv-planner.md` 全文贴进网页版 Gemini 的 Gem；③ 把 `templates/project-scaffold/` 复制到你的项目目录（已有同名文件先备份再合并）。做完再去第五节抄话术。
+
 ## 五、抄作业话术：从第一轮到交付
 
 按真实顺序来。「架构师」= 网页 Gemini，「程序员」= CodeBuddy / Trae。每个代码块整段复制即用，`<尖括号>` 换成你自己的内容。不确定什么时候该敲哪个 `/技能`？查 [Matt Pocock 技能体系速查表（docs/SKILLS_CHEATSHEET.md）](./docs/SKILLS_CHEATSHEET.md)。
+
+首次在项目里先运行 `/setup-matt-pocock-skills`（已复制脚手架可跳过），配好工单跟踪器与文档布局。
 
 ### ① 盘清需求并落盘关键决策（对程序员说 `/grill-with-docs`）
 
@@ -95,10 +106,10 @@ Copy-Item local-targets.example.json local-targets.json
 ```text
 /to-spec
 
-请把本轮对话敲定的全部细节与刚落档的 ADR 汇总成 spec.md，并发布到工单跟踪器。
+请把本轮对话敲定的全部细节与刚落档的 ADR 汇总并保存到本地 spec.md（若已配置工单跟踪器可一并同步）。
 ```
 
-极小改动（改个文案、调个参数）也可以跳过 `/to-spec`，直接进第 ④ 步 `/implement`。
+极小改动（改个文案、调个参数）也可以跳过 `/to-spec`，直接进第 ⑤ 步 `/implement`。
 
 ### ③ 拆小任务（对程序员说 `/to-tickets`）
 
@@ -108,7 +119,17 @@ Copy-Item local-targets.example.json local-targets.json
 请把第 ② 步产出的 spec.md 拆成可独立验收的小任务清单，每个任务一张票，写清完成标准和建议顺序。本轮不写代码。
 ```
 
-### ④ 写代码并自测（对程序员说 `/implement`，一次只给一张票）
+### ④ 把 spec 与票贴给架构师审核拍板（对架构师说）
+
+写码前最后一道闸：把第 ② 步的 spec.md 和第 ③ 步的票清单全文贴给「架构师」，让它审一遍再开工。
+
+```text
+这是刚产出的 spec.md 与票清单，请审核：模块边界是否合理、验收标准是否可判定、拆票顺序与依赖是否正确。有问题给出修改指令；没问题请明确拍板「按此执行」。
+```
+
+架构师要求修改就回第 ② / ③ 步改完再审；拍板通过才进入第 ⑤ 步。
+
+### ⑤ 写代码并自测（对程序员说 `/implement`，一次只给一张票）
 
 ```text
 /implement
@@ -117,7 +138,7 @@ Copy-Item local-targets.example.json local-targets.json
 要求：先读 spec.md 对应章节；写完跑通测试；只改这张票涉及的代码；完成后按 AGENTS.md 规范提交一次 commit 并汇报结果。
 ```
 
-### ⑤ 换新窗口防失忆（交接班记录本）
+### ⑥ 换新窗口防失忆（交接班记录本）
 
 一张票做完、或对话开始变卡变傻，就收尾换窗口。收尾前对程序员说：
 
@@ -133,13 +154,13 @@ Copy-Item local-targets.example.json local-targets.json
 请先读取 docs/HANDOFF_LATEST.md、CONTEXT.md 和相关任务票，确认当前进度后，按「下一棒指引」继续干活。
 ```
 
-### ⑥ 项目做完，倒推学懂代码（对程序员说 `project-tech-review`）
+### ⑦ 项目做完，倒推学懂代码（对程序员说 `project-tech-review`）
 
 项目跑起来不等于你学会了。最后一步让 AI 当老师，把整个项目拆给你看：
 
 ```text
 请用 project-tech-review 技能解读 <项目目录路径>。
-我实际独立完成的部分是 <如实说明>。请产出带来源的技术解读报告和我的贡献亮点素材，只读分析，不要改任何代码。
+我实际独立完成的部分是 <如实说明>。请产出带来源的技术解读报告和我的贡献亮点素材，两份报告输出到 <仓库外目录>（不要写进项目仓库）。只读分析，不要改任何代码。
 ```
 
 对着报告把每个核心模块问一遍「为什么这么写」，这个项目才真正变成你的。
@@ -149,7 +170,7 @@ Copy-Item local-targets.example.json local-targets.json
 1. **别在一个窗口聊到底**。聊得越久 AI 越容易忘事。换任务就换窗口，进度靠 `HANDOFF_LATEST.md` 接力，不靠聊天记录。
 2. **别让 AI 一次改整个仓库**。一次一张票、改完跑测试再提交。一口气大改 = 出问题不知道是哪步坏的。
 3. **别让总控既当裁判又当运动员**。想方案的 AI 不写代码，写代码的 AI 不改方案。同一个 AI 边写边改方案，会悄悄把难做的部分改成好做的样子糊弄你。
-4. **做完一定要复盘学懂**。跳过第 ⑥ 步，项目是 AI 的，不是你的；下次要讲清这个项目、做维护、改需求，全都会露馅。
+4. **做完一定要复盘学懂**。跳过第 ⑦ 步，项目是 AI 的，不是你的；下次要讲清这个项目、做维护、改需求，全都会露馅。
 
 **避坑口诀：勤换窗口、小步快改、脑手分开、做完复盘。**
 

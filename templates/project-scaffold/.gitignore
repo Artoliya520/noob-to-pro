@@ -1,15 +1,15 @@
-# ===== 原始数据与实验产物（不入库，保留在本地只读路径）=====
-# 原始采集数据、派生图与可视化缓存（大体积、可重生成）
-data/
-data_*/
-raw/
-trial_images/
-captures/
-.scratch/**/vis/
-.scratch/**/output*/
-contact_sheet.jpg
+# ===== 原始数据与实验产物（CV 项目可选；根锚定，只匹配仓库根目录）=====
+# 原始采集数据、派生图与可视化缓存（大体积、可重生成，保留在本地只读路径）
+/data/
+/data_*/
+/raw/
+/trial_images/
+/captures/
+/contact_sheet.jpg
+/.scratch/**/vis/
+/.scratch/**/output*/
 
-# ===== 通用二进制/大文件 =====
+# ===== 图片/PDF（CV 项目可选：实拍图/扫描件不入库；非 CV 项目按需删除本段）=====
 *.png
 *.jpg
 *.jpeg
@@ -19,6 +19,8 @@ contact_sheet.jpg
 *.gif
 *.webp
 *.pdf
+
+# ===== 通用二进制/大文件 =====
 *.ppt
 *.pptx
 *.doc
@@ -32,9 +34,9 @@ contact_sheet.jpg
 *.avi
 *.mov
 
-# ===== 模型权重与数据集 =====
-weights/
-datasets/
+# ===== 模型权重与数据集（CV/AI 项目可选；目录根锚定）=====
+/weights/
+/datasets/
 *.pt
 *.pth
 *.onnx
@@ -56,14 +58,14 @@ env/
 .ruff_cache/
 .ipynb_checkpoints/
 
-# ===== 缓存与中间产物（扫描与统计解耦的落盘层，可重新生成）=====
+# ===== 缓存与中间产物（扫描与统计解耦的落盘层，可重新生成；输出目录根锚定）=====
 *.jsonl
 *.cache
 *.log
 *.tmp
 tmp/
-output/
-runs/
+/output/
+/runs/
 
 # ===== 编辑器/系统 =====
 .vscode/

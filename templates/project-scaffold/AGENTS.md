@@ -18,7 +18,7 @@ Default five-role vocabulary: needs-triage, needs-info, ready-for-agent, ready-f
 
 ## Domain docs
 
-Single-context: `CONTEXT.md` (lazy) + `docs/adr/` at repo root. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` (lazy) + `docs/adr/` at repo root; `CONTEXT.md` holds red lines + measured parameters. See `docs/agents/domain.md`.
 
 ## 实证原型前置
 
@@ -29,7 +29,7 @@ Single-context: `CONTEXT.md` (lazy) + `docs/adr/` at repo root. See `docs/agents
 
 ## 单仓策略
 
-规划、代码（`src/<PROJECT_NAME>/`）、配置（`configs/`）、脚本（`scripts/`）、测试（`tests/`）与领域文档（`CONTEXT.md`、`docs/`）统一在本仓维护；原始大数据（<RAW_DATA_KIND>）走本地只读配置路径（已 gitignore），暂不拆双仓。
+规划、代码（`src/<PROJECT_NAME>/`）、配置（`configs/`）、脚本（`scripts/`）、测试（`tests/`）与领域文档（`GLOSSARY.md`、`CONTEXT.md`、`docs/`）统一在本仓维护；原始大数据（<RAW_DATA_KIND>）走本地只读配置路径（已 gitignore），暂不拆双仓。
 
 ## 批处理与省 Token 规范
 
@@ -62,7 +62,7 @@ Single-context: `CONTEXT.md` (lazy) + `docs/adr/` at repo root. See `docs/agents
 
 ```markdown
 ## 0. 规划端协作入口（固定头，更新交接文档时原样保留）
-- **主协议**：规划端请加载并遵循已保存技能 **`<PLANNER_SKILL_NAME>`** 接管本仓库规划、审查与指令生成。
+- **主协议**：规划端请加载并遵循已保存技能 **`cv-planner`** 接管本仓库规划、审查与指令生成。
 - **离线兜底**（仅当未加载上述技能时生效）：两段式输出（工程审查与拍板 → 单个 `text` 纯文本代码块直出指令）；调用 🔒 手动技能时 `/技能名` 必须独占代码块第 1 行；严禁将规划端拆轮纪律写入执行指令。
 ```
 

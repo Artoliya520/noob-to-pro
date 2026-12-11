@@ -43,11 +43,13 @@
 │  状态沉淀层（换窗口 / 换电脑 / 换 Agent 无缝接力）             │
 │  · docs/HANDOFF_LATEST.md（唯一最新交接快照，≤250 行）        │
 │  · docs/adr/（已冻结架构决策，新数据证伪才推翻）               │
-│  · CONTEXT.md（术语口径 + 红线 + 实测参数账本）                │
+│  · GLOSSARY.md（术语表）+ CONTEXT.md（红线 + 实测参数账本）    │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 角色隔离由 `profiles/` 清单硬保证：**执行端永远拿不到 `cv-planner`（总控技能），规划端永远拿不到 `implement` / `implement-spec` / `tdd`（写代码技能）**，部署脚本内置违规即终止的校验。
+
+**核心主链路一行流**：`/grill-with-docs`（读仓拷问，术语进 `GLOSSARY.md`，关键决策落 `docs/adr/`）→ 同窗口 `/to-spec` → `/to-tickets` → `/implement`（一次一张票）→ `/handoff`（更新交接，换新窗口接力）→ 收尾 `project-tech-review` 复盘。详见 [Matt Pocock 技能速查表](docs/SKILLS_CHEATSHEET.md)。
 
 ## 三步快速上手
 
@@ -83,7 +85,7 @@ notepad local-targets.json   # 路径支持 %USERPROFILE% 占位
 | Codex CLI | execution | `%USERPROFILE%\.agents\skills` | 关闭（opt-in） |
 | DSH（DeepSeek Harness） | execution | `%USERPROFILE%\.dsh\skills` | 关闭（experimental） |
 
-- **新接入客户端**：在 `local-targets.json` 把对应目标的 `enabled` 改为 `true`，再跑 `deploy.ps1` 即可；`enabled: false` 的目标会被 `SKIP (disabled)`，不创建目录、不备份。也可用 `-Target` 精准分发，如 `.\scripts\deploy.ps1 -Target claude-code,codex`。
+- **新接入客户端**：在 `local-targets.json` 把对应目标的 `enabled` 改为 `true`，再跑 `deploy.ps1` 即可；`enabled: false` 的目标会被 `SKIP (disabled)`，不创建目录、不备份。也可用 `-Target` 精准分发，如 `.\scripts\deploy.ps1 -Target claude-code,codex`。注意：**`-Target` 不会覆盖 `enabled: false`**，需先把该目标的 `enabled` 改为 `true` 再分发。
 - **DSH 为 experimental**：需先启用 `@deepseek-ai/dsh-skill`、`@deepseek-ai/dsh-skill-filesystem`、`@deepseek-ai/dsh-tool-skill` 插件；注意 DSH 对技能 description 有默认 500 字符截断限制，超长描述的触发语义可能被截断。
 
 > **工位机极简拉取**：如果以后 `share/` 经验库变大，而你只想在另一台机器上拿技能工具，用稀疏检出只拉四个引擎目录：
@@ -98,8 +100,11 @@ notepad local-targets.json   # 路径支持 %USERPROFILE% 占位
 
 ```powershell
 # 开新项目：复制脱敏脚手架到新项目根目录
-Copy-Item -Recurse templates\project-scaffold\* <你的项目目录>\
+# /E 含子目录；/XC /XN /XO 跳过所有已存在的同名文件，只补缺失、不覆盖
+robocopy templates\project-scaffold <你的项目目录> /E /XC /XN /XO
 ```
+
+被跳过的已有文件（如 `.gitignore`、`AGENTS.md`）请先备份，再手动比对合并脚手架版本，别丢了自己的规则。
 
 新项目里让执行 Agent 运行 `/setup-matt-pocock-skills` 补全工单/分诊/领域文档约定，把 `<占位符>` 替换成实际内容。
 

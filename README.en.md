@@ -12,7 +12,7 @@
 |---|---|---|
 | 🛠 **Tool engine** | `skills/` (upstream originals + overrides + custom), `profiles/` (role lists), `rules/` (global engineering rules), `scripts/` (sync & deploy scripts) | Pull the latest skills and deploy them by role to CodeBuddy / Trae / Antigravity. Zero coupling with the writing sections — want tools only? Take just these four directories |
 | 📐 **Templates & retrospective** | `templates/project-scaffold/` (AGENTS / CONTEXT / handoff / ADR / ticket scaffolds), `prompts/` (web-Gemini planner prompt), `skills/custom/project-tech-review` (reverse code-review skill) | Starting a project: copy the scaffold. Finished one: use `project-tech-review` to truly understand the architecture, data flow, and technical details |
-| 📚 **Field notes** | `docs/WORKFLOW_GUIDE.md` (battle-tested workflow handbook), `share/` (prompts / collaboration tricks / tool configs, with verification status) | Continuously updated AI practice notes: session splitting to avoid token blowups, multi-agent division of labor, handoff relays, pitfall records |
+| 📚 **Field notes** | `docs/WORKFLOW_GUIDE.md` (battle-tested workflow handbook), `docs/SKILLS_CHEATSHEET.md` (skills cheat sheet), `share/` (prompts / collaboration tricks / tool configs, with verification status) | Continuously updated AI practice notes: session splitting to avoid token blowups, multi-agent division of labor, handoff relays, pitfall records |
 
 ## Why This Repo Exists
 
@@ -43,11 +43,13 @@ The answer isn't "a stronger model" — it's **engineering discipline**: rules w
 │  State layer (seamless relay across windows / machines)      │
 │  - docs/HANDOFF_LATEST.md (one snapshot, <=250 lines)        │
 │  - docs/adr/ (frozen decisions; overturn only with new data) │
-│  - CONTEXT.md (glossary + red lines + measured parameters)   │
+│  - GLOSSARY.md (terms) + CONTEXT.md (red lines + parameters) │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 Role isolation is enforced by the `profiles/` lists: **executors never get `cv-planner` (the planner skill), and planners never get `implement` / `implement-spec` / `tdd` (code-writing skills)**. The deploy script aborts on any violation.
+
+**Core pipeline in one line**: `/grill-with-docs` (read the repo + relentless interview; terms land in `GLOSSARY.md`, key decisions in `docs/adr/`) → `/to-spec` in the same window → `/to-tickets` → `/implement` (one ticket at a time) → `/handoff` (update the handoff, relay in a fresh window) → `project-tech-review` retrospective at the end. See the [skills cheat sheet](docs/SKILLS_CHEATSHEET.md) (ZH).
 
 ## Quick Start in Three Steps
 
@@ -83,7 +85,7 @@ No Antigravity? Paste `prompts/gemini-web-cv-planner.md` (ZH) into a web-Gemini 
 | Codex CLI | execution | `%USERPROFILE%\.agents\skills` | disabled (opt-in) |
 | DSH (DeepSeek Harness) | execution | `%USERPROFILE%\.dsh\skills` | disabled (experimental) |
 
-- **Onboarding a new client**: flip its `enabled` to `true` in `local-targets.json`, then run `deploy.ps1`. Targets with `enabled: false` are reported as `SKIP (disabled)` — no directories created, no backups. Use `-Target` for precision, e.g. `.\scripts\deploy.ps1 -Target claude-code,codex`.
+- **Onboarding a new client**: flip its `enabled` to `true` in `local-targets.json`, then run `deploy.ps1`. Targets with `enabled: false` are reported as `SKIP (disabled)` — no directories created, no backups. Use `-Target` for precision, e.g. `.\scripts\deploy.ps1 -Target claude-code,codex`. Note: **`-Target` does not override `enabled: false`** — flip the target's `enabled` to `true` first.
 - **DSH is experimental**: enable the `@deepseek-ai/dsh-skill`, `@deepseek-ai/dsh-skill-filesystem`, and `@deepseek-ai/dsh-tool-skill` plugins first; note DSH truncates skill descriptions at 500 characters by default, so overly long descriptions may lose trigger semantics.
 
 > **Minimal pull on a work machine**: if `share/` grows large and you only want the skill tooling on another machine, use a sparse checkout for the four engine directories:
@@ -98,8 +100,11 @@ No Antigravity? Paste `prompts/gemini-web-cv-planner.md` (ZH) into a web-Gemini 
 
 ```powershell
 # New project: copy the sanitized scaffold into your project root
-Copy-Item -Recurse templates\project-scaffold\* <your-project-dir>\
+# /E includes subdirs; /XC /XN /XO skip every existing file — copies only what's missing, never overwrites
+robocopy templates\project-scaffold <your-project-dir> /E /XC /XN /XO
 ```
+
+For skipped existing files (e.g. `.gitignore`, `AGENTS.md`), back them up first, then manually diff and merge the scaffold versions — don't lose your own rules.
 
 In the new project, have the executor run `/setup-matt-pocock-skills` to complete the ticket / triage / domain-doc conventions, then replace the `<placeholders>` with real content.
 

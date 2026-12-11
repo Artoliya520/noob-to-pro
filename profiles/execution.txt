@@ -1,7 +1,6 @@
 # 执行端清单（CodeBuddy / Trae / WorkBuddy 等写代码的 Agent）
 # 每行一个技能名；# 开头为注释。部署顺序：upstream -> overrides 同名覆盖 -> custom。
 # 明确排除：cv-planner（规划总控专属，禁止进入执行端）。
-# mattpocock-skills-zh 为上游中文移植包存档，与 upstream 原版重复，默认不部署。
 
 # --- upstream: engineering ---
 ask-matt
