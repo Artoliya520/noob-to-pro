@@ -12,7 +12,7 @@
 |---|---|---|
 | 🛠 **Tool engine** | `skills/` (upstream originals + overrides + custom), `profiles/` (role lists), `rules/` (global engineering rules), `scripts/` (sync & deploy scripts) | Pull the latest skills and deploy them by role to CodeBuddy / Trae / Antigravity. Zero coupling with the writing sections — want tools only? Take just these four directories |
 | 📐 **Templates & retrospective** | `templates/project-scaffold/` (AGENTS / CONTEXT / handoff / ADR / ticket scaffolds), `prompts/` (web-Gemini planner prompt), `skills/custom/project-tech-review` (reverse code-review skill) | Starting a project: copy the scaffold. Finished one: use `project-tech-review` to truly understand the architecture, data flow, and technical details |
-| 📚 **Field notes** | `docs/WORKFLOW_GUIDE.md` (battle-tested workflow handbook), `docs/SKILLS_CHEATSHEET.md` (skills cheat sheet), `share/` (prompts / collaboration tricks / tool configs, with verification status) | Continuously updated AI practice notes: session splitting to avoid token blowups, multi-agent division of labor, handoff relays, pitfall records |
+| 📚 **Field notes** | `docs/WORKFLOW_GUIDE.md` (battle-tested workflow handbook), `docs/SKILLS_CHEATSHEET.md` (skills cheat sheet), `share/` (one-folder-per-topic field notes & advanced patterns, with reusable `templates/` bundles, tagged with verification status) | Continuously updated AI practice notes: session splitting to avoid token blowups, multi-agent division of labor, handoff relays, pitfall records |
 
 ## Why This Repo Exists
 
@@ -137,7 +137,7 @@ To customize an upstream skill: copy `skills/upstream/<name>/` to `skills/overri
 
 - [docs/WORKFLOW_GUIDE.md](docs/WORKFLOW_GUIDE.md) (ZH): session splitting, rules-on-disk, planner/executor division, seamless handoffs.
 - [Matt Pocock Skills Cheat Sheet](docs/SKILLS_CHEATSHEET.md) (ZH): which `/skill` to run and when, in one set of tables.
-- [share/INDEX.md](share/INDEX.md) (ZH): field-notes index (prompts / collaboration tricks / tool configs, with verification status).
+- [share/README.md](share/README.md) (ZH): field-notes index (one folder per topic, with reusable templates, tagged with verification status).
 - Upstream skills: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT License).
 
 ## Credits & License
