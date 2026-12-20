@@ -12,3 +12,8 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Antigravity 本地项目记忆（本机状态，不入库）
+.agents/agy-project-memory.paused
+.agents/rules/agy-project-memory.md
+.agents/project-memory/
