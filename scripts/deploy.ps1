@@ -6,7 +6,7 @@
   角色隔离硬校验：execution 禁止 cv-planner；planning 禁止写代码类技能。
   非 DryRun 写入前强制备份目标目录到 %USERPROFILE%\skill-backups\deploy-<时间戳>\。
 .PARAMETER Profile
-  execution（CodeBuddy/Trae 执行端）| planning（Antigravity 规划端）| all。
+  execution（CodeBuddy/Trae 执行端）| planning（Antigravity 规划端）| hybrid（规划+写码全能端，opt-in）| all。
 .PARAMETER DryRun
   只打印计划与角色隔离核验，不写任何文件。
 .PARAMETER Prune
@@ -19,7 +19,7 @@
   按目标名精准分发（如 -Target codex 或 -Target claude-code,codex），缺省分发全部匹配目标。
 #>
 param(
-  [ValidateSet('execution', 'planning', 'all')][string]$Profile = 'all',
+  [ValidateSet('execution', 'planning', 'hybrid', 'all')][string]$Profile = 'all',
   [switch]$DryRun,
   [switch]$Prune,
   [string]$ConfigPath,
@@ -69,8 +69,9 @@ function Test-SameTree([hashtable]$a, [hashtable]$b) {
 $lists = @{
   execution = Read-ProfileList 'execution'
   planning  = Read-ProfileList 'planning'
+  hybrid    = Read-ProfileList 'hybrid'
 }
-# 硬校验角色隔离，违规直接终止
+# 硬校验角色隔离，违规直接终止（hybrid 为显式 opt-in 全能模式，不适用互斥校验）
 foreach ($bad in $executionForbidden) {
   if ($lists.execution -contains $bad) { throw "角色隔离违规：execution 清单包含 '$bad'" }
 }
@@ -79,7 +80,7 @@ foreach ($bad in $planningForbidden) {
 }
 # 空清单 + -Prune 会把该角色所有目标目录清空，属于危险组合，直接禁止
 if ($Prune) {
-  foreach ($role in @('execution', 'planning')) {
+  foreach ($role in @('execution', 'planning', 'hybrid')) {
     if ($Profile -in @($role, 'all') -and @($lists[$role]).Count -eq 0) {
       throw "profiles\$role.txt 清单为空，禁止 -Prune（会清空该角色的目标技能目录）"
     }
@@ -94,10 +95,10 @@ if ($null -eq $config) {
 if ($null -eq $config.PSObject.Properties['targets'] -or $null -eq $config.targets -or @($config.targets).Count -eq 0) {
   throw "配置 $ConfigPath 缺少 targets 或 targets 为空，请参考 local-targets.example.json 至少填写一个目标"
 }
-# 逐目标硬校验：profile 只允许 execution/planning，path 必须非空
+# 逐目标硬校验：profile 只允许 execution/planning/hybrid，path 必须非空
 foreach ($tgt in $config.targets) {
-  if ($tgt.profile -notin @('execution', 'planning')) {
-    throw "目标 '$($tgt.name)' 的 profile 非法: '$($tgt.profile)'（只允许 execution 或 planning）"
+  if ($tgt.profile -notin @('execution', 'planning', 'hybrid')) {
+    throw "目标 '$($tgt.name)' 的 profile 非法: '$($tgt.profile)'（只允许 execution、planning 或 hybrid）"
   }
   if ([string]::IsNullOrWhiteSpace([string]$tgt.path)) {
     throw "目标 '$($tgt.name)' 的 path 为空，请在配置中填入该 Agent 的技能目录路径"
@@ -153,8 +154,10 @@ foreach ($tgt in $config.targets) {
   $names = $plan.Name
   if ($tgt.profile -eq 'execution') {
     Write-Host ("  隔离核验: cv-planner 在清单中 = {0}（必须 False）" -f ($names -contains 'cv-planner'))
-  } else {
+  } elseif ($tgt.profile -eq 'planning') {
     Write-Host ("  隔离核验: implement 在清单中 = {0}（必须 False）" -f ($names -contains 'implement'))
+  } else {
+    Write-Host ("  模式核验: hybrid 全能清单（cv-planner={0}，implement={1}；只读规划时以 cv-planner 边界为准）" -f ($names -contains 'cv-planner'), ($names -contains 'implement'))
   }
 
   if ($DryRun) { continue }

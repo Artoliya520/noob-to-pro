@@ -1,0 +1,48 @@
+# 全能混合端清单（规划总控 + 编码执行，opt-in）
+# 适用场景：同一客户端（如本地 Antigravity）既承担只读规划总控，又会在其他项目中直接编码。
+# 默认模板 local-targets.example.json 仍保持 planning/execution 严格隔离；
+# 如需启用，仅在本机 local-targets.json 中把目标 profile 改为 "hybrid"。
+# 每行一个技能名；# 开头为注释。部署顺序：upstream -> overrides 同名覆盖 -> custom。
+
+# --- 规划与审查核心（与 planning.txt 一致，15 项）---
+code-review
+cv-planner
+diagnosing-bugs
+domain-modeling
+grill-me
+grill-with-docs
+grilling
+handoff
+project-tech-review
+to-questionnaire
+to-spec
+to-tickets
+triage
+wayfinder
+writing-for-agents
+
+# --- 编码执行核心（6 项；implement/implement-spec/setup-matt-pocock-skills 均为手动触发）---
+implement
+implement-spec
+pr
+prototype
+setup-matt-pocock-skills
+tdd
+
+# --- 架构设计、调研与复盘（4 项）---
+codebase-design
+improve-codebase-architecture
+research
+retro
+
+# --- 辅助导航、学习与向导（4 项）---
+ask-matt
+teach
+wait-what
+wizard
+
+# --- 默认剔除的 4 项强绑定/小众上游技能（如需使用可取消注释）---
+# git-guardrails-claude-code   # Claude Code 专属 PreToolUse hook
+# migrate-to-shoehorn          # TypeScript @total-typescript/shoehorn 测试库专用迁移
+# scaffold-exercises           # Matt Pocock 课程练习脚手架（强绑定 ai-hero-cli）
+# setup-pre-commit             # JS/TS Husky + lint-staged + Prettier 预提交配置
